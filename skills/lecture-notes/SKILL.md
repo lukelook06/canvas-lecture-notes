@@ -1,54 +1,54 @@
 ---
 name: lecture-notes
-description: Canvas 기반 LMS(아이캠퍼스 등)의 강의 영상이나 내려받은 녹화 파일을 받아쓰고, 슬라이드와 대조해 시험 대비 정리본과 전체 스크립트를 만든다. "강의 정리해줘", "N주차 내용 정리", "강의 받아쓰기", "시험 대비 요약", Canvas나 아캠 강의를 언급할 때 사용한다.
-argument-hint: "[과목명 또는 파일/폴더 경로] [주차 범위]"
+description: Transcribe lecture videos from Canvas-based LMSs (including SKKU iCampus) or downloaded recordings, check them against the slides, and write exam study notes plus a full transcript. Use when the user asks to summarize lectures, transcribe a course, prepare for an exam from videos, or mentions Canvas or iCampus lectures ("강의 정리", "강의 받아쓰기", "시험 대비 요약", "아캠").
+argument-hint: "[course name or file/folder path] [week range]"
 ---
 
-# 강의 정리
+# Lecture notes
 
-입력: `$ARGUMENTS`. 빠진 값이 있으면 `list` 결과를 보여주고 물어본다.
+Input: `$ARGUMENTS`. If something is missing, show the `list` result and ask. Talk to the user and write the notes in the user's language.
 
-`$SKILL`은 이 파일이 있는 폴더이다. Apple Silicon Mac과 `uv`가 필요하다.
+`$SKILL` is the folder containing this file. Requires an Apple Silicon Mac and `uv`.
 
-## 0. 가져올 곳 고르기
-| 상황 | 방식 |
+## 0. Pick the source
+| Situation | Source |
 |---|---|
-| 영상·녹음 파일이 이미 있음 (어느 학교든) | files |
-| 교수가 Canvas "파일"에 영상을 올림 | `--source canvas` |
-| 성균관대 아이캠퍼스 강의 영상 | `--source skku` |
+| Video or audio files already on disk (any school) | files |
+| The instructor uploaded videos to Canvas "Files" | `--source canvas` |
+| SKKU iCampus lecture videos | `--source skku` |
 
-학교마다 영상 플레이어(Panopto, Kaltura 등)가 달라서 canvas 방식은 플레이어에 담긴 영상을 못 가져온다. 그럴 때는 학교가 허용하는 방법으로 사용자가 내려받은 파일을 files 방식으로 처리한다. 다운로드 제한은 우회하지 않는다.
+The canvas source cannot fetch videos inside external players (Panopto, Kaltura, ...). In that case process files the user downloaded in a way the school allows. Do not work around download restrictions.
 
-- **canvas:** 사용자가 직접 Canvas 계정 설정에서 토큰을 만들어 `CANVAS_BASE_URL`, `CANVAS_API_TOKEN` 환경변수로 설정한다. 토큰을 대화창에 붙여넣게 하지 않는다.
-- **skku:** [skku-icampus-mcp](https://github.com/cwon-z/skku-icampus-mcp)가 필요하다. 처음이면 그 저장소를 내려받아 `uv sync`, `uv run playwright install chromium`, `python3 $SKILL/scripts/setup_skku_env.py` 순서로 준비한다(설치 전에 동의를 받는다). 그 폴더(`$ICAMPUS`, 기본 `~/skku-icampus-mcp`)에서 `uv run icampus serve`를 백그라운드로 켜고, 로그인은 **사용자가 직접** `uv run python $SKILL/scripts/login_brave.py`로 하게 한 뒤 `uv run icampus sync`를 실행한다.
+- **canvas:** the user creates a token in their Canvas account settings and sets `CANVAS_BASE_URL` and `CANVAS_API_TOKEN` as environment variables. Do not have the token pasted into the chat.
+- **skku:** needs [skku-icampus-mcp](https://github.com/cwon-z/skku-icampus-mcp). First time: clone it, then `uv sync`, `uv run playwright install chromium`, `python3 $SKILL/scripts/setup_skku_env.py` (get consent before installing). In that folder (`$ICAMPUS`, default `~/skku-icampus-mcp`) run `uv run icampus serve` in the background, have **the user** sign in with `uv run python $SKILL/scripts/login_brave.py`, then run `uv run icampus sync`.
 
-## 1. 대상 확인
+## 1. Confirm the lectures
 ```bash
-uv run --script $SKILL/scripts/lectures.py list <파일이나 폴더>
+uv run --script $SKILL/scripts/lectures.py list <files or folders>
 ```
 ```bash
-uv run --script $SKILL/scripts/lectures.py list --source canvas --course "<과목명>"
+uv run --script $SKILL/scripts/lectures.py list --source canvas --course "<course>"
 ```
 ```bash
-uv run --script $SKILL/scripts/lectures.py list --source skku --course "<과목명>" --weeks 9-15
+uv run --script $SKILL/scripts/lectures.py list --source skku --course "<course>" --weeks 9-15
 ```
 
-## 2. 받아쓰기
-`list`를 `run`으로 바꾸고 `--out <출력폴더>`를 붙인다. 강의 언어가 한국어가 아니면 `--language en`처럼 지정한다. 오래 걸리므로 백그라운드로 실행한다. 다시 실행하면 끝난 강의는 건너뛴다. 결과는 강의별 `.txt`, 슬라이드 모음 `.jpg`, `전체스크립트.txt`이다. 실패한 강의는 이유를 그대로 알린다.
+## 2. Transcribe
+Replace `list` with `run` and add `--out <folder>`. The default language is Korean; pass `--language en` (or another code) otherwise. It takes a while, so run it in the background. Rerunning skips finished lectures. Output: one `.txt` per lecture, slide sheets `.jpg`, and `full-transcript.txt`. Report failures with their reason.
 
-## 3. 정리본 작성
-받아쓰기를 **전부** 읽은 뒤 `<출력폴더>/시험대비.md`를 만든다.
-- 맨 앞: 시험 일시·장소·반입물·형식 (강의 공지에서 확인된 것만)
-- 교수가 "헷갈린다, 자주 나온다"고 직접 말한 함정 표
-- 주차별 핵심과 OX 또는 예상문제
-- 결론이 갈리는 사례(판례, 공식 등)를 모은 표
-- 강의에서 말한 교재 쪽수
-- 시험이 가까우면 정리본을 먼저 전달하고 검증은 이어서 한다.
+## 3. Write the notes
+Read **all** transcripts, then write `<folder>/study-notes.md`.
+- First: exam date, place, allowed materials and format (only what a lecture announcement confirms)
+- Traps the instructor explicitly called confusing or frequently tested
+- Key points and practice questions per week
+- A table of cases with different outcomes (court cases, formulas, ...)
+- Textbook pages mentioned in the lectures
+- If the exam is close, deliver the notes first and keep verifying afterwards.
 
-## 4. 검증
-- 조문 번호, 숫자, 고유명사는 슬라이드 `.jpg`와 대조한다. 음성인식은 자주 틀린다.
-- 대조한 것과 받아쓰기에만 근거한 것을 구분해 알린다. 모르는 곳은 "확인 필요"로 남기고 기억으로 채우지 않는다.
+## 4. Verify
+- Check article numbers, figures and proper names against the slide `.jpg` sheets. Speech recognition often gets them wrong.
+- Say which items were checked against slides and which rest on the transcript alone. Mark uncertain items "needs checking"; do not fill them from memory.
 
-## 지킬 것
-- 본인이 수강하는 강의만, 개인 학습용으로. 영상, 받아쓰기, 정리본은 공유하거나 커밋하지 않는다.
-- 작업이 끝나면 내려받은 영상이 남아 있지 않은지 확인한다.
+## Rules
+- Only courses the user is enrolled in, for personal study. Do not share or commit videos, transcripts or notes.
+- When done, confirm no downloaded video is left behind.
