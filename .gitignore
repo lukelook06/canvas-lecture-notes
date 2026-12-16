@@ -1,0 +1,8 @@
+.env
+*.mp4
+*.jpg
+*.txt
+lecture-notes-output/
+__pycache__/
+var/
+.DS_Store
