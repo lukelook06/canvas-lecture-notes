@@ -28,13 +28,13 @@ async def main() -> None:
     store = Store(settings.db_path)
     async with exclusive(settings.data_dir, 45) as held:
         if not held:
-            raise SystemExit("동기화나 다운로드가 실행 중이에요. 잠시 뒤 다시 실행해 주세요.")
+            raise SystemExit("A sync or download is running. Try again shortly.")
         async with open_session(settings, store, headless=False) as session:
             if await session.logged_in():
-                print("이미 로그인되어 있어요.")
+                print("Already signed in.")
             else:
                 await wait_manual_login(session)
-                print("로그인 정보를 저장했어요.")
+                print("Login session saved.")
 
 
 if __name__ == "__main__":

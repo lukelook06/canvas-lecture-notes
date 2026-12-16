@@ -119,7 +119,7 @@ def download(api, url, path):
 def safe_name(item, used):
     name = re.sub(r'[\\/:*?"<>|,\s]+', "_", item["title"]).strip("_.")[:60] or item["item_id"]
     if item.get("week_no"):
-        name = f"{item['week_no']:02d}주_{name}"
+        name = f"wk{item['week_no']:02d}_{name}"
     return f"{name}_{item['item_id']}" if name in used else name
 
 
@@ -257,7 +257,7 @@ def run(get, items, out, speed, language):
             if not own:
                 video.unlink(missing_ok=True)
     whole = "".join(f"\n{'=' * 30}\n{n}\n{'=' * 30}\n{p.read_text(encoding='utf-8')}" for n, p in done)
-    (out / "전체스크립트.txt").write_text(whole, encoding="utf-8")
+    (out / "full-transcript.txt").write_text(whole, encoding="utf-8")
     print(f"done {len(done)}, failed {failed}")
     return 1 if failed else 0
 
