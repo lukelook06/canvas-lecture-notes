@@ -1,1 +1,6 @@
-{}
+{
+  "name": "canvas-lecture-notes",
+  "description": "Canvas 강의 영상이나 녹화 파일을 받아쓰고 시험 대비 정리본을 만드는 스킬",
+  "version": "0.1.0",
+  "license": "MIT"
+}

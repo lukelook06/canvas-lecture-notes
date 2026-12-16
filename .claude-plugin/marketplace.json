@@ -1,0 +1,7 @@
+{
+  "name": "canvas-lecture-notes",
+  "owner": { "name": "canvas-lecture-notes" },
+  "plugins": [
+    { "name": "canvas-lecture-notes", "source": "./", "description": "강의 받아쓰기와 시험 대비 정리" }
+  ]
+}
