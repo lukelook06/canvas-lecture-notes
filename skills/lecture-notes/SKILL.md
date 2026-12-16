@@ -20,7 +20,7 @@ argument-hint: "[과목명 또는 파일/폴더 경로] [주차 범위]"
 학교마다 영상 플레이어(Panopto, Kaltura 등)가 달라서 canvas 방식은 플레이어에 담긴 영상을 못 가져온다. 그럴 때는 학교가 허용하는 방법으로 사용자가 내려받은 파일을 files 방식으로 처리한다. 다운로드 제한은 우회하지 않는다.
 
 - **canvas:** 사용자가 직접 Canvas 계정 설정에서 토큰을 만들어 `CANVAS_BASE_URL`, `CANVAS_API_TOKEN` 환경변수로 설정한다. 토큰을 대화창에 붙여넣게 하지 않는다.
-- **skku:** [skku-icampus-mcp](https://github.com/cwon-z/skku-icampus-mcp)가 필요하다. 그 폴더(`$ICAMPUS`, 기본 `~/skku-icampus-mcp`)에서 `uv run icampus serve`를 백그라운드로 켜고, 로그인은 **사용자가 직접** `uv run python $SKILL/scripts/login_brave.py`로 하게 한 뒤 `uv run icampus sync`를 실행한다.
+- **skku:** [skku-icampus-mcp](https://github.com/cwon-z/skku-icampus-mcp)가 필요하다. 처음이면 그 저장소를 내려받아 `uv sync`, `uv run playwright install chromium`, `python3 $SKILL/scripts/setup_skku_env.py` 순서로 준비한다(설치 전에 동의를 받는다). 그 폴더(`$ICAMPUS`, 기본 `~/skku-icampus-mcp`)에서 `uv run icampus serve`를 백그라운드로 켜고, 로그인은 **사용자가 직접** `uv run python $SKILL/scripts/login_brave.py`로 하게 한 뒤 `uv run icampus sync`를 실행한다.
 
 ## 1. 대상 확인
 ```bash
